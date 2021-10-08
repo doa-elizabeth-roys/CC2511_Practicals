@@ -35,13 +35,13 @@ int main(void) {
     if (ch != PICO_ERROR_TIMEOUT) {
 // Handle the various ch 
       switch(ch){
-       case 'r': printf("TOGGLE RED !");
+       case 'r': printf("TOGGLE RED !\r\n");
         break;
-       case 'g': printf("TOGGLE Green !");
+       case 'g': printf("TOGGLE Green !\r\n");
         break;
-       case 'b': printf("TOGGLE BLUE !");
+       case 'b': printf("TOGGLE BLUE !\r\n");
         break;
-       default : printf("WRONG INPUT !");
+       default : printf("WRONG INPUT !\r\n");
         break;
     } 
   }
