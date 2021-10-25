@@ -33,9 +33,9 @@ int main(void) {
   gpio_init(SW3);
 
   while (true) {
-    gpio_put(RED_LED, gpio_get(SW1));
-    gpio_put(GREEN_LED, gpio_get(SW2));
-    gpio_put(BLUE_LED, gpio_get(SW3));
+    gpio_put(RED_LED, !gpio_get(SW1));
+    gpio_put(GREEN_LED, !gpio_get(SW2));
+    gpio_put(BLUE_LED, !gpio_get(SW3));
     sleep_ms(10);
 
   }
