@@ -7,35 +7,66 @@
 #include "pico/stdlib.h"
 #include <stdbool.h>
 #include <stdio.h>
-#define STEP 20
-#define DIR 21
+#define xSTEP 20
+#define xDIR 21
+#define ySTEP 2
+#define yDIR 3
+#define RED_LED 11
+#define GREEN_LED 12
+#define BLUE_LED 13
+
 
 
 void set_pins(bool step, bool dir){
-  gpio_put(DIR, dir);
-  gpio_put(STEP, step);
+
+  gpio_put(xDIR, dir);
+  gpio_put(xSTEP, step);
+  gpio_put(yDIR,dir);
+  gpio_put(ySTEP,step);
+  
 }
 
 void move_x(int step, bool dir){
-  gpio_put(DIR,dir);   // direction needs to be given befire step
+  gpio_put(xDIR,dir);   // direction needs to be given befire step
   for(int i= 0; i<step; i++){
-    gpio_put(STEP,1);
-    sleep_us(9500);
-    gpio_put(STEP,0);
-    sleep_us(100);
+    gpio_put(xSTEP,1);
+    sleep_us(1200);
+    gpio_put(xSTEP,0);
+    sleep_us(1200);
+  }
+
+}
+  void move_y(int step, bool dir){
+  gpio_put(yDIR,dir);   
+  for(int i= 0; i<step; i++){
+    gpio_put(ySTEP,1);
+    sleep_us(1200);
+    gpio_put(ySTEP,0);
+    sleep_us(1200);
   }
 
 }
 
 int main(void)
-{
-  stdio_init_all();
-  gpio_init(STEP);
-  gpio_init(DIR);
-  gpio_set_dir(STEP, true);
-  gpio_set_dir(DIR, true);
+{ 
+   stdio_init_all();     // Initialise stdio
+  gpio_init(RED_LED);   //GPIO initialisation
+  gpio_init(GREEN_LED); 
+  gpio_init(BLUE_LED);
+  gpio_init(xSTEP);
+  gpio_init(xDIR);
+  gpio_set_dir(xSTEP, true);
+  gpio_set_dir(xDIR, true);
   bool step, dir = false;
-  // set_pins(step, dir);
+
+  gpio_init(ySTEP);
+  gpio_init(yDIR);
+  gpio_set_dir(ySTEP, true);
+  gpio_set_dir(yDIR, true);
+
+   gpio_set_dir(RED_LED, true);
+     gpio_set_dir(BLUE_LED, true);
+     gpio_set_dir(GREEN_LED, true);
 
   while (true)
   {
@@ -59,20 +90,24 @@ int main(void)
    
   int ch1 = getchar_timeout_us(1000);
     if (ch1 != PICO_ERROR_TIMEOUT){
-      switch(ch1){
-       case '1':  
-          move_x(200,false);
+     switch(ch1){
+      case '1': 
+          // gpio_put(RED_LED,!gpio_get(RED_LED));
+          move_x(1000,false);   //move right
           break;
         
-        case '2':  
-          move_x(200,true);
+      case '2':  
+          gpio_put(RED_LED,!gpio_get(RED_LED));
+          move_x(200,true);    //move left
           break;
 
-        // case '0':  
-        //   move_x(100,false);
-        //   break;
-
-      
+      case '3':
+          move_y(1000,false);  //move up
+          break;
+        
+      case '4':  
+          move_y(1000,true);   //move down
+          break;  
       }
     }
   }
