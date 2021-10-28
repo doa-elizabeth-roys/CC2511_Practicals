@@ -39,21 +39,26 @@ int main(void) {
                  gpio_put(RED_LED, !(gpio_get(RED_LED)));      //code to toggle
                  gpio_put(GREEN_LED, 0);
                  gpio_put(BLUE_LED, 0);
+                 break;
        
        case 'g': printf("TOGGLE Green !\r\n");
                 gpio_put(GREEN_LED, !(gpio_get(GREEN_LED)));
                 gpio_put(RED_LED, 0);
                  gpio_put(BLUE_LED, 0);
-       
+                break;
+
        case 'b': printf("TOGGLE BLUE !\r\n");
                  gpio_put(BLUE_LED, !(gpio_get(BLUE_LED)));
                  gpio_put(RED_LED, 0);
                  gpio_put(GREEN_LED, 0);
-       
+                 break;
+
        default : printf("WRONG INPUT !\r\n");
                   gpio_put(RED_LED , 0); 
                   gpio_put(BLUE_LED , 0); 
                   gpio_put(GREEN_LED ,0); 
+                  break;
+                  
        // Wait for a while
        sleep_ms(20);
     } 
