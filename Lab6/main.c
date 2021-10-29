@@ -7,12 +7,12 @@
 #include "pico/stdlib.h"
 #include <stdbool.h>
 #include <stdio.h>
-#define xSTEP 14
-#define xDIR 15
-#define ySTEP 2
-#define yDIR 3
-#define zSTEP 11
-#define zDIR 10
+#define xSTEP 20
+#define xDIR 21
+#define ySTEP 14
+#define yDIR 15
+#define zSTEP 6
+#define zDIR 7
 #define RED_LED 11
 #define GREEN_LED 12
 #define BLUE_LED 13
@@ -96,6 +96,8 @@ int main(void)
      switch(ch1){
       case '1': 
           gpio_put(RED_LED,!gpio_get(RED_LED));
+          gpio_put(GREEN_LED,0);
+          gpio_put(BLUE_LED,0);
           move_x(2000,true);   //move right
           break;
         
