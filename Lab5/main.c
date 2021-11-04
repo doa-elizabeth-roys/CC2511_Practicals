@@ -14,9 +14,9 @@
 #define CTRL_PDE 0x4
 #define CTRL_PUE 0x8
 #define PIN15 15
-#define GREEN_LED 13
+#define GREEN_LED 12
 #define RED_LED 11
-#define BLUE_LED 12
+#define BLUE_LED 13
 
 int main(void)
 {
