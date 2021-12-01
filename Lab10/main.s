@@ -35,33 +35,36 @@ main:
 
   /* Calculate any values that will be used throughout the program */
     //r1 = ~(1<<7)
-    movs r0 , #1
-    lsls r0, #7             //Logical Shift Left
+    movs r0 , #0x80
     mvns  r1, r0
 
 //r2 = (1<<6)
-    movs r0 , #1
-    lsls r0, #6
+    movs r0 , #0x70
     mov  r2, r0 
 
-  orrs r2, r2, r1            //  r2|r1 
-                             //(~(1<<7) | (1<<6))
-  ldr r3, = REG_GPIO_OUT_SET
-  ands r3, r3,r2             //r3 = r3 & r2
-                             //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6)
+   ldr r3, = REG_GPIO_OUT_SET
+   ldr r0,[r3]                 //get the content of REG_GPIO_OUT_SET
+   ands r0, r0,r1              //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7)    
+                             
+   orrs r0, r0, r2             //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6)
+   str r0, [r3]                //store the result back
 
   /*  Initialise 3 registers*/ 
 
 //CONTENT_OF(REG_PAD_GPIO25) = CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6);
-  ldr r4, = REG_PAD_GPIO25 
-  str r3 , [r4]
+  ldr r1, = REG_PAD_GPIO25 
+  //ldr r4, [r1]
+  str r3 , [r1]
 
  //CONTENT_OF(REG_GPIO25_CTRL) = 5;
-  ldr r3, = REG_GPIO25_CTRL
-  movs r3, #5                     
+  ldr r4, = REG_GPIO25_CTRL
+  ldr r2,[r4]
+  movs r2, #5    
+  str r2, [r4]
 
 //CONTENT_OF(REG_GPIO_OE_SET) = (1<<25); 
     ldr r5, = REG_GPIO_OE_SET
+    
     movs r0 , #1
     lsls r0, #25
     mov  r5, r0 
@@ -87,7 +90,7 @@ main:
       mov  r5, r0
         
     //Waits, by using an inner loop
-          movs r0, #20  /* r0 = 20 */
+          movs r0, #WAIT_LOOPS_ON  /* r0 = 10000000 */
      loop:
           subs r0,r0, #1   /* r0 -= 1 */
           cmp r0, #0   /* is r0 equal to zero? */
@@ -101,9 +104,9 @@ main:
       mov  r6, r0
 
     //Waits, by using an inner loop
-          movs r0, #20  /* r0 = 20 */
+          movs r0, #WAIT_LOOPS_OFF  /* r0 = 10000000 */
     myloop:
           subs r0, r0, #1   /* r0 -= 1 */
           cmp r0, #0   /* is r0 equal to zero? */
-          bne loop     /* branch if not equal */
+          bne myloop     /* branch if not equal */
 
