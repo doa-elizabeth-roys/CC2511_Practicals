@@ -47,14 +47,14 @@ main:
    ands r0, r0,r1              //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7)    
                              
    orrs r0, r0, r2             //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6)
-   str r0, [r3]                //store the result back
+   str r0, [r3]                //store the result back in r3
 
   /*  Initialise 3 registers*/ 
 
 //CONTENT_OF(REG_PAD_GPIO25) = CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6);
   ldr r1, = REG_PAD_GPIO25 
   //ldr r4, [r1]
-  str r3 , [r1]
+  str r3 , [r1]                //store the result  in r1
 
  //CONTENT_OF(REG_GPIO25_CTRL) = 5;
   ldr r4, = REG_GPIO25_CTRL
@@ -64,10 +64,11 @@ main:
 
 //CONTENT_OF(REG_GPIO_OE_SET) = (1<<25); 
     ldr r5, = REG_GPIO_OE_SET
-    
-    movs r0 , #1
-    lsls r0, #25
-    mov  r5, r0 
+    ldr r0, [r5]
+    movs r0 , #0x26
+    //movs r0 , #1
+    //lsls r0, #25
+    str  r0, [r5] 
                  
 
   while:
@@ -80,14 +81,19 @@ main:
    *    (v)    Returns to the top of the loop 
    */
 
-	pop {pc}  /* Return from this function, by popping the return address into the program counter (pc) */
+	//pop {pc}  /* Return from this function, by popping the return address into the program counter (pc) */
 
     //Turns on the LED
-    //CONTENT_OF(REG_GPIO_OE_SET) = (1<<25); 
-      ldr r5, = REG_GPIO_OE_SET
-      movs r0 , #1
-      lsls r0, #25
-      mov  r5, r0
+    //CONTENT_OF(REG_GPIO_OUT_SET) = (1<<25); 
+      ldr r2, = REG_GPIO_OUT_SET
+      ldr r1, [r2]
+      ldr r6, = LED_PIN
+      ldr r3, [r6]
+      mov r6,r2 
+      
+      //movs r0 , #1
+      //lsls r0, #25
+      //mov  r5, r0
         
     //Waits, by using an inner loop
           movs r0, #WAIT_LOOPS_ON  /* r0 = 10000000 */
@@ -98,7 +104,8 @@ main:
 
     //Turns off the LED
     //CONTENT_OF(REG_GPIO_OUT_CLR) = (1<<25); 
-      ldr r6, = REG_GPIO_OUT_CLR
+      ldr r7, = REG_GPIO_OUT_CLR
+      ldr r, [r2]
       movs r0 , #1
       lsls r0, #25
       mov  r6, r0
