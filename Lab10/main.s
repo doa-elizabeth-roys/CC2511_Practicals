@@ -24,7 +24,7 @@
 .EQU CTRL_ADDRESS,            0x40014000       //#define CTRL_ADDRESS 0x40014000
 .EQU REG_GPIO_OE_SET,         0xd0000024       //#define REG_GPIO_OE_SET (SIO_BASE+0x024)
 .EQU REG_GPIO_OUT_SET,        0xd0000014       //#define REG_GPIO_OUT_SET (SIO_BASE+0x014)
-.EQU REG_GPIO_OUT_CLR,        0xd0000016       //#define REG_GPIO_OUT_CLR (SIO_BASE+0x016)
+.EQU REG_GPIO_OUT_CLR,        0xd0000018       //#define REG_GPIO_OUT_CLR (SIO_BASE+0x018)
 .EQU REG_PAD_GPIO25,          0x4001c068       //#define REG_PAD_GPIO25 (PAD_BASE+0x68)
 .EQU REG_GPIO25_CTRL,         0x400140cc       //#define REG_GPIO25_CTRL (CTRL_ADDRESS+0x0cc)
 
@@ -37,6 +37,7 @@ main:
   // r0 = 1 <<25
   movs r0, #1
   lsls r0, #25
+  mov r0, r0
 
   //r1 = ~(1<<7)
   movs r1, #1
@@ -46,28 +47,25 @@ main:
  //r2 = (1<<6)
   movs r2, #1
   lsls r2, #6 
+  mov r2,r2
 
-  ldr r3, = REG_GPIO_OUT_SET                           
-  ands r3, r3,r1              //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7)                            
-  orrs r3, r3, r2             //CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6)
-                              
   /*  Initialise 3 registers*/ 
 
-//CONTENT_OF(REG_PAD_GPIO25) = (CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7)) | (1<<6);
+//CONTENT_OF(REG_PAD_GPIO25) = (CONTENT_OF(REG_PAD_GPIO25) & ~(1<<7)) | (1<<6);
   ldr r4, = REG_PAD_GPIO25 
   ldr r5, [r4]
-  mov r5, r3    
+  ands r5, r5, r1
+  orrs r5, r5, r2   
   str r5, [r4]            
 
  //CONTENT_OF(REG_GPIO25_CTRL) = 5;
   ldr r5, = REG_GPIO25_CTRL
-  ldr r6,[r5]
   movs r6, #5    
   str r6, [r5]
 
 //CONTENT_OF(REG_GPIO_OE_SET) = (1<<25); 
     ldr r6, = REG_GPIO_OE_SET
-    mov r6, r0 
+    str r0, [r6]
                  
   main_loop:
     /**  
@@ -82,10 +80,10 @@ main:
     //Turns on the LED
     //CONTENT_OF(REG_GPIO_OUT_SET) = (1<<25); 
       ldr r3, = REG_GPIO_OUT_SET
-      mov r3,r0 
+      str r0, [r3] 
 
     //Waits, by using an inner loop
-      ldr r7, =WAIT_LOOPS_ON         /* r7 = 10000000 */
+      ldr r7, =WAIT_LOOPS_ON              /* r7 = 10000000 */
      loop:
           subs r7,r7, #1                 /* r7 -= 1 */
           cmp r7, #0                     /* is r7 equal to zero? */
@@ -94,14 +92,14 @@ main:
     //Turns off the LED
     //CONTENT_OF(REG_GPIO_OUT_CLR) = (1<<25); 
       ldr r1, = REG_GPIO_OUT_CLR
-      mov  r1, r0
+      str  r0, [r1]
 
     //Waits, by using an inner loop
-      ldr r7, =WAIT_LOOPS_OFF           /* r7 = 10000000 */
+      ldr r7, =WAIT_LOOPS_OFF               /* r7 = 10000000 */
     myloop:
           subs r7, r7, #1                   /* r7 -= 1 */
           cmp r7, #0                        /* is r7 equal to zero? */
           bne myloop                        /* branch if not equal */
     b main_loop                             // Returns to the top of the loop 
-  pop {pc}                                  // Return from this function, by popping the return 
-                                            //address into the program counter (pc)
+  pop {pc}                                  // Return from this function, by popping the return address into the program counter (pc)
+                                            
