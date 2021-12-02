@@ -24,7 +24,7 @@ typedef unsigned long uint32_t;
 int main(void) {
   // Initialise components and variables
   // Enable the pads
-  CONTENT_OF(REG_PAD_GPIO25) = CONTENT_OF(REG_GPIO_OUT_SET) & ~(1<<7) | (1<<6);
+  CONTENT_OF(REG_PAD_GPIO25) = CONTENT_OF(REG_PAD_GPIO25) & ~(1<<7) | (1<<6);
 
   // select the GPIO function
 
