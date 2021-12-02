@@ -118,7 +118,7 @@ int main(void)
     if (transmitting == true)
     {
       transmit_once(50); //send pulse of 50ms.
-      //transmit_once(60);    //send pulse of 60ms.
+      transmit_once(60);    //send pulse of 60ms.
     }
     else if (transmitting == false)
     {
